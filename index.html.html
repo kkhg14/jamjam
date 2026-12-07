@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>잠잠 – 대학생 수면·스트레스 케어</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1d2433;--sub:#6b7488;--pri:#5b6cf0;--pri2:#e8ebff;--ok:#2fb67c;--warn:#f0a23b;--bad:#e5586a;--ln:#e3e7f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151f;--card:#1b2030;--tx:#eef0f7;--sub:#9aa3b8;--pri:#8e9bff;--pri2:#262c4d;--ln:#2a3046}}
+:root[data-theme="dark"]{--bg:#12151f;--card:#1b2030;--tx:#eef0f7;--sub:#9aa3b8;--pri:#8e9bff;--pri2:#262c4d;--ln:#2a3046}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5}
+.app{max-width:440px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}p{margin:0}.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:32px;font-weight:700}.lbl{font-size:12px;color:var(--sub)}
+.btn{width:100%;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:16px;font-weight:600;padding:13px;cursor:pointer;margin-top:8px}
+.btn.alt{background:var(--pri2);color:var(--pri)}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input[type=time],select{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:15px}
+.q{margin:14px 0}.opts{display:flex;gap:6px;margin-top:6px}
+.opts label{flex:1;text-align:center;border:1px solid var(--ln);border-radius:10px;padding:8px 2px;font-size:12px;cursor:pointer;background:var(--bg)}
+.opts input{display:none}.opts input:checked+span{color:var(--pri);font-weight:700}
+.opts label:has(input:checked){border-color:var(--pri);background:var(--pri2)}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.li{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}.li:last-child{border:0}
+.scr{display:none}.scr.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:440px;margin:auto;display:flex}
+nav a{flex:1;text-align:center;font-size:11px;color:var(--sub);text-decoration:none;padding:4px 0;cursor:pointer}
+nav a b{display:block;font-size:20px;font-weight:400}nav a.on{color:var(--pri);font-weight:700}
+#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pri2),var(--pri));margin:34px auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;text-align:center}
+.ft{font-size:11px;color:var(--sub);margin-top:14px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center}
+.gear{background:none;border:0;font-size:22px;cursor:pointer;color:var(--tx)}
+ul.t{margin:6px 0 0;padding-left:18px;font-size:14px}
+</style></head><body><div class="app">
+
+<section class="scr" id="home">
+ <div class="top"><div><h1>잠잠 🌙</h1><p class="sub" id="hi"></p></div><button class="gear" onclick="location.hash='settings'" aria-label="설정">⚙️</button></div>
+ <div class="row">
+  <div class="card"><div class="lbl">최근 수면 점수</div><div class="big" id="hScore">–</div><div class="sub" id="hHours"></div></div>
+  <div class="card"><div class="lbl">이번 주 스트레스</div><div class="big" id="hStress">–</div><div class="sub" id="hLvl"></div></div>
+ </div>
+ <div class="card"><h2>최근 7일 (막대: 수면시간 · 선: 스트레스)</h2><div id="chart"></div><p class="sub">점선은 내 목표 수면시간이에요.</p></div>
+ <div class="card"><h2>오늘의 한 줄 조언</h2><p id="tip"></p></div>
+ <div class="row"><button class="btn" onclick="location.hash='sleep'">수면 기록</button><button class="btn alt" onclick="location.hash='stress'">스트레스 체크</button></div>
+</section>
+
+<section class="scr" id="sleep">
+ <h1>수면 기록</h1><p class="sub">어젯밤 잠을 기록해요.</p>
+ <div class="card">
+  <div class="row"><div><label class="f">취침 시각</label><input type="time" id="bed" value="00:30"></div><div><label class="f">기상 시각</label><input type="time" id="wake" value="08:00"></div></div>
+  <label class="f">일어났을 때 개운함: <b id="qv">3</b>/5</label><input type="range" id="q" min="1" max="5" value="3" oninput="qv.textContent=this.value">
+  <div class="chk"><input type="checkbox" id="caf"><label for="caf">오후 3시 이후 카페인을 마셨어요</label></div>
+  <div class="chk"><input type="checkbox" id="phone"><label for="phone">잠들기 직전까지 스마트폰을 봤어요</label></div>
+  <button class="btn" onclick="saveSleep()">저장하고 결과 보기</button>
+ </div>
+ <div class="card" id="sRes" style="display:none"></div>
+ <div class="card"><h2>최근 기록</h2><div id="sList"></div></div>
+</section>
+
+<section class="scr" id="stress">
+ <h1>스트레스 체크</h1><p class="sub">최근 일주일을 떠올리며 답해 주세요. (0 전혀 · 3 매우 자주)</p>
+ <div class="card"><div id="qs"></div><button class="btn" onclick="calcStress()">결과 보기</button></div>
+ <div class="card" id="stRes" style="display:none"></div>
+ <p class="ft">의료적 진단이 아닌 자가 점검 도구예요. 힘든 상태가 계속되면 학교 상담센터 등 전문가 상담을 권장해요.</p>
+</section>
+
+<section class="scr" id="relax">
+ <h1>이완 도구</h1><p class="sub">4-7-8 호흡: 4초 들이쉬고, 7초 멈추고, 8초 내쉬어요. 잠들기 전이나 시험 전에 해 보세요.</p>
+ <div class="card" style="text-align:center"><div id="orb" style="transition:transform 1s">준비</div>
+  <button class="btn" id="brBtn" onclick="brToggle()">시작</button>
+  <p class="sub" style="margin-top:10px" id="rxInfo"></p></div>
+</section>
+
+<section class="scr" id="report">
+ <h1>주간 리포트</h1><p class="sub">최근 7일 기록을 분석했어요.</p>
+ <div class="row"><div class="card"><div class="lbl">평균 수면</div><div class="big" id="rA">–</div></div><div class="card"><div class="lbl">평균 점수</div><div class="big" id="rB">–</div></div></div>
+ <div class="row"><div class="card"><div class="lbl">평균 스트레스</div><div class="big" id="rC">–</div></div><div class="card"><div class="lbl">목표 미달 일수</div><div class="big" id="rD">–</div></div></div>
+ <div class="card"><h2>나의 패턴</h2><ul class="t" id="ins"></ul></div>
+ <div class="card"><h2>날짜별 기록</h2><div id="rList"></div></div>
+</section>
+
+<section class="scr" id="settings">
+ <div class="top"><h1>설정</h1><button class="gear" onclick="location.hash='home'" aria-label="닫기">✕</button></div>
+ <div class="card"><label class="f">목표 수면시간: <b id="gv"></b>시간</label><input type="range" id="goal" min="6" max="9" step="0.5" oninput="setGoal(this.value)"><p class="sub">성인 권장 수면시간은 보통 7시간 이상이에요.</p></div>
+ <div class="card"><h2>데이터</h2><button class="btn alt" onclick="resetAll()">샘플 데이터로 초기화</button><p class="sub" style="margin-top:8px">이 프로토타입의 기록은 이 기기의 브라우저에만 저장돼요.</p></div>
+</section>
+</div>
+
+<nav><div id="nav"></div></nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const days=n=>{const a=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);a.push(ds(d))}return a};
+const fmt=h=>Math.floor(h)+'시간 '+String(Math.round((h%1)*60)).padStart(2,'0')+'분';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+let S;
+function seed(){const H=[6,7.5,5.5,6.5,8,5,6.8],Q=[2,4,2,3,5,2,3],T=[11,6,13,9,4,14,8],C=[1,0,1,0,0,1,0],P=[1,0,1,1,0,1,0];
+ S={goal:7.5,logs:[],st:{},rx:0,rxd:{}};days(7).forEach((d,i)=>{S.logs.push({d,h:H[i],q:Q[i],caf:!!C[i],phone:!!P[i]});S.st[d]=T[i]})}
+try{const r=localStorage.getItem('jamjam1');if(r)S=JSON.parse(r)}catch(e){}
+if(!S||!S.logs)seed();
+function save(){try{localStorage.setItem('jamjam1',JSON.stringify(S))}catch(e){}}
+const L=d=>S.logs.find(l=>l.d===d);
+const sc=l=>Math.min(100,Math.round(Math.min(l.h/S.goal,1)*60+l.q*8));
+const lvl=s=>s<=5?['낮음','var(--ok)']:s<=10?['보통','var(--warn)']:['높음','var(--bad)'];
+
+const V=[['home','🏠','홈'],['sleep','🛏️','수면'],['stress','🧠','스트레스'],['relax','🫁','이완'],['report','📊','리포트']];
+$('#nav').innerHTML=V.map(v=>`<a data-v="${v[0]}" onclick="location.hash='${v[0]}'"><b>${v[1]}</b>${v[2]}</a>`).join('');
+function go(v){if(!document.getElementById(v))v='home';brStop();
+ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ ({home:rHome,sleep:rSleep,stress:rStress,relax:rRelax,report:rReport,settings:rSet})[v]();window.scrollTo(0,0)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+function chart(){const D=days(7),W=320,bw=24,g=(W-7*bw)/8;let b='',p=[],t='';
+ D.forEach((d,i)=>{const l=L(d),x=g+i*(bw+g),bh=l?l.h/10*100:0;
+  b+=`<rect x="${x}" y="${120-bh}" width="${bw}" height="${bh}" rx="5" fill="var(--pri)" opacity=".85"/>`;
+  if(S.st[d]!=null)p.push([x+bw/2,120-S.st[d]/15*100]);
+  t+=`<text x="${x+bw/2}" y="138" text-anchor="middle" font-size="10" fill="var(--sub)">${+d.slice(8)}일</text>`});
+ const gy=120-S.goal/10*100;
+ return `<svg viewBox="0 0 ${W} 146" width="100%">${b}<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--sub)" stroke-dasharray="4 4"/>${p.length>1?`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--warn)" stroke-width="2.5"/>`:''}${p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="var(--warn)"/>`).join('')}${t}</svg>`}
+
+function rHome(){const h=new Date().getHours();$('#hi').textContent=(h<6?'늦은 밤이에요':h<12?'좋은 아침이에요':h<18?'좋은 오후예요':'오늘도 수고했어요')+'. 오늘 컨디션을 확인해 볼까요?';
+ const l=[...S.logs].sort((a,b)=>a.d<b.d?1:-1)[0];
+ $('#hScore').textContent=l?sc(l):'–';$('#hHours').textContent=l?fmt(l.h)+' 수면':'기록이 없어요';
+ const k=days(7).map(d=>S.st[d]).filter(x=>x!=null),a=avg(k);
+ $('#hStress').textContent=a==null?'–':a.toFixed(1);$('#hLvl').textContent=a==null?'':'단계: '+lvl(a)[0];
+ $('#chart').innerHTML=chart();
+ let tip='수면과 스트레스를 기록하면 맞춤 조언을 드려요.';
+ if(l){if(l.h<S.goal-1)tip='최근 수면이 목표보다 부족해요. 오늘은 취침 시각을 30분만 앞당겨 보세요.';
+  else if(l.phone)tip='잠들기 30분 전에는 스마트폰을 내려놓고 이완 도구의 호흡을 해 보세요.';
+  else if(l.caf)tip='오후 늦은 카페인은 수면의 질을 떨어뜨릴 수 있어요. 오후 3시 이전으로 줄여 보세요.';
+  else tip='좋은 흐름이에요! 지금의 취침·기상 시간을 일정하게 유지해 보세요.'}
+ $('#tip').textContent=tip}
+
+function rSleep(){const R=[...S.logs].sort((a,b)=>a.d<b.d?1:-1).slice(0,7);
+ $('#sList').innerHTML=R.map(l=>`<div class="li"><span>${l.d.slice(5)}</span><span>${fmt(l.h)}</span><span>점수 ${sc(l)}</span></div>`).join('')||'<p class="sub">기록이 없어요.</p>'}
+function saveSleep(){const [bh,bm]=$('#bed').value.split(':').map(Number),[wh,wm]=$('#wake').value.split(':').map(Number);
+ if(isNaN(bh)||isNaN(wh))return alert0('시간을 입력해 주세요.');
+ const h=((wh*60+wm-bh*60-bm+1440)%1440)/60;
+ const l={d:today(),h,q:+$('#q').value,caf:$('#caf').checked,phone:$('#phone').checked};
+ S.logs=S.logs.filter(x=>x.d!==l.d);S.logs.push(l);save();
+ const s=sc(l),box=$('#sRes');box.style.display='block';
+ box.innerHTML=`<h2>오늘의 수면 결과</h2><div class="big">${s}점</div><p>총 ${fmt(h)} · 목표 ${S.goal}시간 대비 ${Math.round(h/S.goal*100)}%</p><p class="sub" style="margin-top:6px">${h<S.goal-1?'목표보다 많이 부족해요. 오늘 밤은 일찍 누워 보세요.':h<S.goal?'조금 부족해요. 취침 시각을 조금 당겨 보세요.':'목표를 달성했어요!'}</p>`;
+ rSleep()}
+function alert0(m){const b=$('#sRes');b.style.display='block';b.textContent=m}
+
+const QS=['해야 할 일이 너무 많아 감당하기 어렵다고 느꼈다.','사소한 일에도 예민해지거나 짜증이 났다.','시험·과제 생각 때문에 잠들기 어려웠다.','집중이 잘 안 되고 쉽게 피곤했다.','마음을 편히 풀 시간이 부족하다고 느꼈다.'];
+function rStress(){$('#qs').innerHTML=QS.map((q,i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${[0,1,2,3].map(v=>`<label><input type="radio" name="q${i}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('');$('#stRes').style.display='none'}
+function calcStress(){let s=0;for(let i=0;i<5;i++){const c=document.querySelector(`input[name=q${i}]:checked`);if(!c){const b=$('#stRes');b.style.display='block';b.textContent='모든 문항에 답해 주세요.';return}s+=+c.value}
+ S.st[today()]=s;save();const [n,c]=lvl(s);
+ const adv=s<=5?['지금처럼 규칙적인 생활을 유지해요.','주 3회 이상 가벼운 산책을 해 보세요.']:s<=10?['취침 전 이완 도구로 4-7-8 호흡을 해 보세요.','과제를 작게 쪼개 하루 목표를 정해 보세요.']:['오늘은 충분히 쉬는 시간을 먼저 확보해요.','이완 호흡을 하고, 학교 상담센터 이용도 고려해 보세요.'];
+ const b=$('#stRes');b.style.display='block';
+ b.innerHTML=`<h2>결과</h2><div class="big">${s}<span class="sub"> / 15</span></div><span class="tag" style="background:${c}">스트레스 ${n}</span><ul class="t">${adv.map(a=>`<li>${a}</li>`).join('')}</ul>`;
+ b.scrollIntoView({behavior:'smooth'})}
+
+let br=null;const PH=[['들이쉬기',4,1.45],['멈추기',7,1.45],['내쉬기',8,1]];
+function updRx(){$('#rxInfo').textContent=`오늘 ${S.rxd[today()]||0}회 · 누적 ${S.rx||0}회 완료`}
+function rRelax(){S.rxd=S.rxd||{};updRx()}
+function step(i){const [n,s,k]=PH[i],o=$('#orb');o.style.transition=`transform ${i==1?0:s}s ease-in-out`;o.style.transform=`scale(${k})`;let left=s;o.textContent=n+' '+left;
+ const t=setInterval(()=>{left--;if(left>0){o.textContent=n+' '+left}else{clearInterval(t);if(i==2){S.rx=(S.rx||0)+1;S.rxd[today()]=(S.rxd[today()]||0)+1;save();updRx()}step((i+1)%3)}},1000);br=t}
+function brToggle(){if(br){brStop()}else{$('#brBtn').textContent='중지';step(0)}}
+function brStop(){if(br){clearInterval(br);br=null}const o=$('#orb');if(o){o.style.transition='transform 1s';o.style.transform='scale(1)';o.textContent='준비'}const b=$('#brBtn');if(b)b.textContent='시작'}
+
+function rReport(){const D=days(7),ls=D.map(L).filter(Boolean),ss=D.map(d=>S.st[d]).filter(x=>x!=null);
+ $('#rA').textContent=ls.length?avg(ls.map(l=>l.h)).toFixed(1)+'h':'–';$('#rB').textContent=ls.length?Math.round(avg(ls.map(sc))):'–';
+ $('#rC').textContent=ss.length?avg(ss).toFixed(1):'–';$('#rD').textContent=ls.filter(l=>l.h<S.goal).length+'일';
+ const I=[],hi=ls.filter(l=>S.st[l.d]>=10),lo=ls.filter(l=>S.st[l.d]!=null&&S.st[l.d]<10);
+ if(hi.length&&lo.length)I.push(`스트레스가 높은 날 평균 수면은 ${avg(hi.map(l=>l.h)).toFixed(1)}시간, 낮은 날은 ${avg(lo.map(l=>l.h)).toFixed(1)}시간이에요.`);
+ const c=ls.filter(l=>l.caf),nc=ls.filter(l=>!l.caf);if(c.length&&nc.length)I.push(`늦은 카페인을 마신 날의 개운함은 ${avg(c.map(l=>l.q)).toFixed(1)}점, 아닌 날은 ${avg(nc.map(l=>l.q)).toFixed(1)}점이에요.`);
+ const p=ls.filter(l=>l.phone),np=ls.filter(l=>!l.phone);if(p.length&&np.length)I.push(`자기 전 스마트폰을 쓴 날의 평균 수면은 ${avg(p.map(l=>l.h)).toFixed(1)}시간, 아닌 날은 ${avg(np.map(l=>l.h)).toFixed(1)}시간이에요.`);
+ if(!I.length)I.push('기록이 쌓이면 패턴을 분석해 드려요.');
+ $('#ins').innerHTML=I.map(x=>`<li>${x}</li>`).join('');
+ $('#rList').innerHTML=D.map(d=>{const l=L(d);return `<div class="li"><span>${d.slice(5)}</span><span>${l?fmt(l.h):'–'}</span><span>스트레스 ${S.st[d]??'–'}</span></div>`}).join('')}
+
+function rSet(){$('#goal').value=S.goal;$('#gv').textContent=S.goal}
+function setGoal(v){S.goal=+v;$('#gv').textContent=v;save()}
+function resetAll(){seed();save();rSet();$('#gv').textContent=S.goal}
+go(location.hash.slice(1)||'home');
+</script></body></html>
